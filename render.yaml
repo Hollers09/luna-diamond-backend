@@ -26,7 +26,7 @@ services:
   - type: cron
     name: luna-diamond-scan
     env: python
-    plan: free
+    plan: starter
     schedule: "0 * * * *"   # every hour — adjust to taste
     buildCommand: pip install -r requirements.txt
     startCommand: python -c "import requests, os; requests.post(os.environ['SCAN_URL'] + '/api/scan', timeout=60)"
