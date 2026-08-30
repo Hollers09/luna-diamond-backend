@@ -1,0 +1,35 @@
+databases:
+  - name: luna-diamond-db
+    plan: free
+
+services:
+  - type: web
+    name: luna-diamond-api
+    env: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: luna-diamond-db
+          property: connectionString
+      - key: RENTCAST_API_KEY
+        sync: false
+      - key: AIRDNA_API_KEY
+        sync: false
+      - key: VOICE_AGENT_TRIGGER_URL
+        sync: false
+      - key: DASHBOARD_ORIGIN
+        sync: false
+
+  - type: cron
+    name: luna-diamond-scan
+    env: python
+    plan: free
+    schedule: "0 * * * *"   # every hour — adjust to taste
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -c "import requests, os; requests.post(os.environ['SCAN_URL'] + '/api/scan', timeout=60)"
+    envVars:
+      - key: SCAN_URL
+        sync: false   # set to your deployed API's URL, e.g. https://luna-diamond-api.onrender.com
